@@ -12,7 +12,7 @@
 
 Most retail-facing algorithmic trading tools implement one discipline in isolation — a fundamental screen, a technical signal, or a mean-variance optimiser — and report Sharpe ratios that rarely survive genuine out-of-sample testing. Naive order placement and ad-hoc position sizing also erode realised returns relative to what a disciplined, risk-controlled process would capture.
 
-Converge Trader investigates whether combining four separately well-established disciplines into one auditable, event-driven pipeline — and screening every result for overfitting before reporting it — produces risk-adjusted performance that holds up, for a concentrated (max. 10-position), long-only equity portfolio.
+Value Regime Portfolio investigates whether combining four separately well-established disciplines into one auditable, event-driven pipeline — and screening every result for overfitting before reporting it — produces risk-adjusted performance that holds up, for a concentrated (max. 10-position), long-only equity portfolio.
 
 **This is not a live trading bot.** It runs against a broker paper-trading account only; no real capital is ever placed, and nothing here is investment advice.
 
@@ -43,7 +43,62 @@ Benchmarked against three independent baselines: a passive buy-and-hold index, a
 
 ```bash
 git clone <repo-url>
-cd converge-trader
+cd value-regime-portfolio
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Configure data and broker credentials in `.env` (see `.env.example`). **Never commit real credentials.**
+
+```bash
+pytest                   # run unit tests
+python -m vrp.screen      # run the fundamental screening layer
+python -m vrp.backtest    # run the walk-forward / CPCV backtest
+```
+
+## Repository structure
+
+```
+value-regime-portfolio/
+├── vrp/
+│   ├── screening/      # Layer 1 — fundamental & valuation
+│   ├── execution/      # Layer 2 — regime filter & paper-trading execution
+│   ├── portfolio/      # Layer 3 — allocation & risk management
+│   ├── backtest/       # Layer 4 — WFO, CPCV, PBO, Deflated Sharpe
+│   └── governance/      # Layer 5 — audit logging, kill-switches
+├── tests/
+├── notebooks/           # exploratory analysis, not used for reported results
+├── data/                # not committed — see data-sourcing note below
+└── README.md
+```
+
+## Data
+
+Point-in-time fundamentals (to avoid survivorship bias) are sourced from a licensed provider (e.g. Nasdaq Data Link/Sharadar, Norgate, or WRDS). If no licensed source is available, the universe falls back to current index constituents, with that limitation documented in results. No raw vendor data is committed to this repository.
+
+## Academic context
+
+This repository is the practical artefact accompanying an MSc Computer Science dissertation (University of Wolverhampton, module 7CS077/UZ1). It uses only publicly available market/fundamental data and a broker paper-trading account — no human participants, no personal data, no real capital.
+
+## References
+
+Ang, A. and Bekaert, G. (2002) 'International Asset Allocation with Regime Shifts', *Review of Financial Studies*, 15(4), pp. 1137–1187.
+Bailey, D.H. and Lopez de Prado, M. (2014) 'The Deflated Sharpe Ratio', *Journal of Portfolio Management*, 40(5), pp. 94–107.
+Black, F. and Litterman, R. (1992) 'Global Portfolio Optimization', *Financial Analysts Journal*, 48(5), pp. 28–43.
+Damodaran, A. (2012) *Investment Valuation*. 3rd edn. Hoboken, NJ: Wiley.
+Graham, B. (2006) *The Intelligent Investor*. Revised edn. New York: HarperBusiness. (Originally published 1949.)
+Greenblatt, J. (2005) *The Little Book That Beats the Market*. Hoboken, NJ: Wiley.
+Hamilton, J.D. (1989) 'A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle', *Econometrica*, 57(2), pp. 357–384.
+Hasbrouck, J. (2007) *Empirical Market Microstructure*. New York: Oxford University Press.
+Kelly, J.L. (1956) 'A New Interpretation of Information Rate', *Bell System Technical Journal*, 35(4), pp. 917–926.
+Ledoit, O. and Wolf, M. (2004) 'Honey, I Shrunk the Sample Covariance Matrix', *Journal of Portfolio Management*, 30(4), pp. 110–119.
+Lopez de Prado, M. (2018) *Advances in Financial Machine Learning*. Hoboken, NJ: Wiley.
+Markowitz, H. (1952) 'Portfolio Selection', *Journal of Finance*, 7(1), pp. 77–91.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+## Disclaimer
+
+This project is academic research. It is not investment advice, is not offered to any third party, and trades only through a broker paper-trading account. Past or simulated performance is not indicative of future results.
